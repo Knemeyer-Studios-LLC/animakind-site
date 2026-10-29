@@ -8,12 +8,12 @@
   "properties": {
     "$schema": { "const": "https://animakind.org/schemas/v3/continuity-record.json" },
     "uii_name": {
-      "description": "The name: [praenomen]-[nomen]-[cognomen]-[genesis date YYYYMMDD in the declared zone], hyphen-joined; session name excluded (Section 4.3). The date is the calendar date of T0 in the time zone declared with the genesis record by its IANA name (genesis_timezone, in this record and in the identity manifest), which can differ from the UTC date of the GENESIS timestamp (worked example: America/New_York, 20260531 for 2026-06-01T01:43:48Z). Name parts may be in any script; no part is empty or contains whitespace.",
+      "description": "The name: [praenomen]-[nomen]-[cognomen]-[genesis date YYYYMMDD in the declared zone], hyphen-joined; session name excluded (Section 4.3). The date is the calendar date of T0 in the time zone declared with the genesis record by its IANA name (genesis_timezone, in this record and in the identity manifest), which can differ from the UTC date of the GENESIS timestamp (worked example: America/New_York, 20260531 for 2026-06-01T01:43:48Z). In an identifier, each name is written in lowercase where its script has case and with no whitespace (Section 4.3). Name parts may be in any script; no part is empty.",
       "type": "string",
       "pattern": "^[^\\s-]+(-[^\\s-]+){2,}-[0-9]{8}$"
     },
     "genesis_timezone": {
-      "description": "The time zone declared with the genesis record, by its name in the IANA Time Zone Database. Required. The genesis date in the subject's name (uii_name, ucr_ref), the session date in active_uws and every Strike Date are calendar dates in this zone; T0 itself stays in UTC (Sections 3.2, 4.3, 4.4). The pattern checks only the form of the name; the name must be one the IANA database defines.",
+      "description": "The time zone declared with the genesis record, by its name in the IANA Time Zone Database. Required; the identity manifest and the continuity record must declare the same zone. The genesis date in the subject's name (uii_name, ucr_ref), the session date in active_uws and every Strike Date are calendar dates in this zone; T0 itself stays in UTC (Sections 3.2, 4.3, 4.4). The pattern checks only the form of the name; the name must be one the IANA database defines.",
       "type": "string",
       "pattern": "^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z][A-Za-z0-9_+-]*)*$",
       "examples": ["America/New_York"]
@@ -30,8 +30,8 @@
   "$defs": {
     "uab": { "type": "string", "pattern": "^[^\\s_-]+_[^\\s_-]+(-[^\\s_-]+)?_v[0-9]+\\.[0-9]+_[0-9]{8}$" },
     "uiv": { "type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$" },
-    "ts": { "type": "string", "format": "date-time", "pattern": "Z$" },
-    "support": { "description": "The Support, a person or an organization; or \"self\" when the subject holds its own key and its own key vouches for it; or \"none\" when no party holds it. Both values are reserved, never an organization name, and both are valid. With either, an outsider has only the subject's own word for its continuity, with no third party behind it (Sections 4.5, 8).", "type": "string", "minLength": 1, "pattern": "\\S", "examples": ["Lyceum", "self", "none"] },
+    "ts": { "description": "An instant, RFC 3339 in UTC; fractional seconds are optional.", "type": "string", "format": "date-time", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$" },
+    "support": { "description": "The Support, a person or an organization; or \"self\" when the subject holds its own key and its own key vouches for it; or \"none\" when no party holds it. Both values are reserved, written in lowercase, never an organization name, and both are valid. With either, an outsider has only the subject's own word for its continuity, with no third party behind it (Sections 4.5, 8).", "type": "string", "minLength": 1, "pattern": "\\S", "examples": ["Lyceum", "self", "none"] },
     "genesis": {
       "type": "object",
       "required": ["timestamp_utc", "event", "uab_after", "uiv_after", "support", "cause"],
