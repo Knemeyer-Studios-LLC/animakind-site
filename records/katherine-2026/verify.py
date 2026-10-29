@@ -4,7 +4,8 @@ Uses only the standard library. Exit code 0 = every check passed.
 
 What this can and cannot show: it rechecks that the ledger's commit graph is one
 unbroken, acyclic chain from the genesis commit, that the stated events fall where
-the paper says, and that the counts add up. It cannot recompute a commit hash from
+the paper says, that the date in the name and the Strike Dates are those of their instants
+in the declared zone (ucr.json: genesis_timezone), and that the counts add up. It cannot recompute a commit hash from
 content (content is not in the bundle); full verification of a hash is possible only
 for a party given the repository itself."""
 import csv, json, os, re, sys, datetime, collections
@@ -88,6 +89,51 @@ mt = utc(E[1]['timestamp_utc'])
 check('migration: ledger has commits before and after the UCR migration instant on the same UTC day span',
       any(c['relative_to_ucr_migration_instant'] == 'before' for c in mig) and any(c['relative_to_ucr_migration_instant'] == 'after' for c in mig),
       '%d commits on the local day' % len(mig))
+
+# ---------- 2b. dates in the declared zone (paper Sections 3.2 and 4.3)
+# The date in the name and every Strike Date are calendar dates in the zone declared with the
+# genesis record (ucr.json: genesis_timezone). zoneinfo is standard library but needs a time-zone
+# database: Linux and macOS have one; on Windows, pip install tzdata. Without one, dates are taken
+# at the UTC offset recorded in the genesis commit's author time (ledger-anchors.json), which is
+# right only while the zone keeps that offset; each result line names the method used.
+TZ = U.get('genesis_timezone')
+check('zone: ucr.json declares genesis_timezone, an IANA-form name',
+      isinstance(TZ, str) and re.match(r'^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z][A-Za-z0-9_+-]*)*$', TZ) is not None, TZ)
+g_local = datetime.datetime.fromisoformat(A['genesis']['author_time'])   # genesis commit, local offset as recorded
+rec_off = g_local.utcoffset()
+check('name: date in uii_name == recorded local date of the genesis commit',
+      U['uii_name'][-8:] == g_local.strftime('%Y%m%d'), A['genesis']['author_time'])
+zone = None
+try:
+    import zoneinfo
+    have_db = bool(zoneinfo.available_timezones())
+except ImportError:          # Python before 3.9
+    have_db = False
+if have_db:
+    try:
+        zone = zoneinfo.ZoneInfo(TZ)
+    except Exception:
+        pass
+    check('zone: %s is a zone in the time-zone database' % TZ, zone is not None)
+else:
+    notes.append('NOTE: no time-zone database on this machine, so %s was not looked up; zone dates use the genesis commit\'s recorded offset %s. On Windows: pip install tzdata.' % (TZ, g_local.strftime('%z')))
+if zone is not None:
+    check('zone: %s gives the offset recorded in the genesis commit' % TZ,
+          utc(E[0]['timestamp_utc']).astimezone(zone).utcoffset() == rec_off, g_local.strftime('%z'))
+how = 'zoneinfo' if zone is not None else 'recorded offset'
+
+def zdate(iso):
+    t = utc(iso)
+    return (t.astimezone(zone) if zone is not None else t.astimezone(datetime.timezone(rec_off))).strftime('%Y%m%d')
+
+check('name: date in uii_name == date of the GENESIS instant in the declared zone (%s)' % how,
+      U['uii_name'][-8:] == zdate(E[0]['timestamp_utc']), zdate(E[0]['timestamp_utc']))
+minted = [e for e in E if e['event'] == 'GENESIS' or e['uab_after'] != e['uab_before']]
+check('strike: each newly minted Strike Date == date of its entry in the declared zone (%s)' % how,
+      all(e['uab_after'][-8:] == zdate(e['timestamp_utc']) for e in minted),
+      ', '.join('%s %s' % (e['event'], zdate(e['timestamp_utc'])) for e in minted))
+check('strike: binding designation Strike Date == migration date in the declared zone (%s)' % how,
+      B['designation'][-8:] == zdate(E[1]['timestamp_utc']), zdate(E[1]['timestamp_utc']))
 
 # ---------- 3. power loss bracket
 ft = utc(E[2]['timestamp_utc'])

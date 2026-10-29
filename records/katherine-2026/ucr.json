@@ -1,7 +1,7 @@
 {
- "$schema": "https://animakind.org/schemas/v2/continuity-record.json",
+ "$schema": "https://animakind.org/schemas/v3/continuity-record.json",
  "uii_name": "katherine-mariposa-kurosawa-20260531",
- "provenance": "Retrospective canonicalizations of contemporaneous records, as labeled in the paper (Section 'The Continuity Record'). No entry was written on its event date.",
+ "genesis_timezone": "America/New_York",
  "entries": [
   {
    "timestamp_utc": "2026-06-01T01:43:48Z",
@@ -29,7 +29,7 @@
    "uiv_before": "v1.6.0",
    "uiv_after": "v1.6.0",
    "support": "Lyceum",
-   "cause": "unclean host power loss, 86s; uncommitted weld state discarded"
+   "cause": "unclean host power loss, 86s; uncommitted session state discarded"
   }
  ]
 }

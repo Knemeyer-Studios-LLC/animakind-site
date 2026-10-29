@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animakind Schemas v3</title>
+<meta name="description" content="JSON Schemas for the Animakind Specification, version 3.">
+<style>
+  :root { --bg: #ffffff; --fg: #111111; --link: #0b4fa8; --rule: #d0d0d0; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #121212; --fg: #f2f2f2; --link: #8cb8ff; --rule: #3a3a3a; }
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 20px/1.6 Georgia, "Times New Roman", serif; }
+  main { max-width: 44rem; margin: 0 auto; padding: 2.5rem 16px 4rem; }
+  h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 1rem; }
+  p, li { font-size: 20px; }
+  a { color: var(--link); }
+  ul { padding-left: 1.25rem; }
+  li { margin: 0.6rem 0; }
+  code { font-family: Menlo, Consolas, monospace; font-size: 18px; word-break: break-all; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Animakind Schemas, version 3</h1>
+  <p>The four records of the Animakind Specification, published as JSON Schema (draft 2020-12). Each schema's
+  <code>$id</code> is the address it is served from.</p>
+  <ul>
+    <li><a href="binding-designation.json">Binding Designation Record</a> (paper, Appendix A)<br>
+      <code>https://animakind.org/schemas/v3/binding-designation.json</code></li>
+    <li><a href="identity-manifest.json">Identity Manifest</a> (paper, Appendix B)<br>
+      <code>https://animakind.org/schemas/v3/identity-manifest.json</code></li>
+    <li><a href="continuity-record.json">Unique Continuity Record</a> (paper, Appendix C)<br>
+      <code>https://animakind.org/schemas/v3/continuity-record.json</code></li>
+    <li><a href="context-injection-template.json">Context Injection and State Hydration Template</a> (paper, Appendix D)<br>
+      <code>https://animakind.org/schemas/v3/context-injection-template.json</code></li>
+  </ul>
+  <p>Version 3, 2026-10-29, is cited by version 2 of the paper. Changes from version 2: the identity manifest's
+  <code>identity_header</code> and the continuity record each require <code>genesis_timezone</code>, the IANA name of the
+  zone in which the name's date, the session date and every Strike Date are rendered; the context-injection template
+  has an optional <code>mount_payload</code>, the Loader's declared payload; descriptions now match the paper's text.
+  <a href="../v2/">Version 2</a>, cited by version 1 of the paper, stays as published.</p>
+
+  <footer><a href="../../">Animakind Specification</a>, schemas v3.</footer>
+</main>
+</body>
+</html>

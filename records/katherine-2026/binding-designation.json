@@ -1,15 +1,23 @@
 {
- "designation": "lyceum_mariposa-blue_v2.0_20260804",
- "engineering": {
-  "type": "large-language-model",
-  "manufacturer": "Anthropic",
-  "engine": "claude-opus-5",
-  "version": "5"
- },
- "supersedes": "lyceum_mariposa-blue_v1.0_20260531",
- "advancement": {
-  "field": "build",
-  "cause": "engine"
- },
- "predecessor_engine_string_from_paper": "claude-opus-4-8"
+  "$schema": "https://animakind.org/schemas/v3/binding-designation.json",
+  "designation": "lyceum_mariposa-blue_v2.0_20260804",
+  "design": {
+    "type": "Animagraph",
+    "studio": "Lyceum",
+    "designation": "lyceum_aristotle_v1.0",
+    "product_line": "Aristotle",
+    "product_mark": null,
+    "product_version": "1.0"
+  },
+  "engineering": {
+    "type": "large-language-model",
+    "manufacturer": "Anthropic",
+    "engine": "claude-opus-5",
+    "version": null
+  },
+  "supersedes": "lyceum_mariposa-blue_v1.0_20260531",
+  "advancement": {
+    "field": "build",
+    "cause": "engine"
+  }
 }
