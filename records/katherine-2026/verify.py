@@ -74,7 +74,7 @@ E = U['entries']
 # Every UCR timestamp is RFC 3339 UTC with a date that exists and seconds 00-59: a leap second is
 # written as second 59, as T0 is (paper Definition 1; schema continuity-record $defs/ts). Checked
 # first, so that a timestamp the checks below cannot read is a FAIL line, not a traceback.
-TSRE = re.compile(r'^[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\.[0-9]+)?Z$')
+TSRE = re.compile(r'^[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\.[0-9]+)?Z\Z')   # \Z: no final newline
 def ts_ok(s):
     try:
         return bool(isinstance(s, str) and TSRE.match(s) and utc(s))
@@ -85,6 +85,7 @@ check('ucr: every timestamp is RFC 3339 UTC, a date that exists, seconds 00-59',
 if bad_ts:
     print('\nRESULT: FAILED (%d failed; later checks need readable timestamps and were not run)' % len(fails))
     sys.exit(1)
+check('ucr: GENESIS timestamp is T0, to the whole second (Definition 1)', '.' not in E[0]['timestamp_utc'], E[0]['timestamp_utc'])
 check('genesis: ledger root author time == UCR GENESIS instant',
       utc(A['genesis']['author_time']) == utc(E[0]['timestamp_utc']), E[0]['timestamp_utc'])
 check('ucr: three entries GENESIS, ENGINE_MIGRATION, RUNTIME_FAILURE',
@@ -119,7 +120,7 @@ check('migration: ledger has commits before and after the UCR migration instant 
 # above is specific to this bundle in the same way: it borrows that recorded offset.
 TZ = U.get('genesis_timezone')
 check('zone: ucr.json declares genesis_timezone, an IANA-form name',
-      isinstance(TZ, str) and re.match(r'^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z][A-Za-z0-9_+-]*)*$', TZ) is not None, TZ)
+      isinstance(TZ, str) and re.match(r'^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z][A-Za-z0-9_+-]*)*\Z', TZ) is not None, TZ)
 g_local = datetime.datetime.fromisoformat(A['genesis']['author_time'])   # genesis commit, local offset as recorded
 rec_off = g_local.utcoffset()
 check('name: date in uii_name == date of the genesis commit at its recorded offset',
@@ -149,7 +150,7 @@ else:
                       else 'zone missing' if not TZ else 'zone not in the database')
     how = ("at the genesis commit's recorded offset %s (%s)"
            % (g_local.strftime('%z'), 'zone name not checked: no time-zone database' if not have_db
-              else 'genesis_timezone missing' if not TZ else 'zone not in the time-zone database'))
+              else 'genesis_timezone missing or empty' if not TZ else 'zone not in the time-zone database'))
 
 def zdate(iso):
     t = utc(iso)

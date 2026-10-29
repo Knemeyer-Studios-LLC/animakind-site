@@ -16,13 +16,13 @@
         "uii": {
           "description": "The UII, format 1: uii:animakind:1: followed by the 64 lowercase hexadecimal digits of SHA-256(enc(\"animakind-uii/1\") || enc(d_IAK) || enc(d_LRV0) || enc(d_BSM0) || enc(T0)) (Section 4.2, Definition 1; test vectors in Appendix F). The authoritative anchor; the rendering prefix is not hashed.",
           "type": "string",
-          "pattern": "^uii:animakind:1:[0-9a-f]{64}$",
+          "pattern": "^uii:animakind:1:[0-9a-f]{64}$(?!\\n)",
           "examples": ["uii:animakind:1:5d6382cafe510594b5790b92a724056a4dfa9a284c11f6b8e417b00b7d978ab6"]
         },
         "uii_inputs": {
-          "description": "Colon-delimited human rendering of the four genesis-fixed inputs to the UII: IAK digest prefix, LRV id, BSM cognomen, and T0 as Unix seconds. Resolvable, not authoritative; it is not the UII (Section 4.2). The LRV and BSM parts may be in any script; in an identifier, each name is written in lowercase where its script has case, with any space or hyphen inside it dropped (Mary Ann: maryann) (Section 4.3; the pattern checks capitals A-Z only), and no part contains a colon or a hyphen.",
+          "description": "Colon-delimited human rendering of the four genesis-fixed inputs to the UII: IAK digest prefix, LRV id, BSM cognomen, and T0 as Unix seconds. Resolvable, not authoritative; it is not the UII (Section 4.2). The LRV and BSM parts may be in any script; in an identifier, each name is written in lowercase where its script has case, with any spaces and hyphens inside it dropped (Mary Ann: maryann; Mary-Kate: marykate; Section 4.3; the pattern checks capitals A-Z only). After lrv_ and bsm_, neither name contains whitespace, a colon, \"_\", or a hyphen or other dash.",
           "type": "string",
-          "pattern": "^uii:animakind:iak_[0-9a-f]+::lrv_[^\\sA-Z:-]+::bsm_[^\\sA-Z:-]+::[0-9]+$",
+          "pattern": "^uii:animakind:iak_[0-9a-f]+::lrv_[^\\s\\x1c-\\x1f\\x85\\ufeff\\u200bA-Z:_\\u00ad\\u058a\\u05be\\u1400\\u1806\\u2010-\\u2015\\u2212\\u2e17\\u2e1a\\u2e3a\\u2e3b\\u2e40\\u2e5d\\u301c\\u3030\\u30a0\\ufe31\\ufe32\\ufe58\\ufe63\\uff0d-]+::bsm_[^\\s\\x1c-\\x1f\\x85\\ufeff\\u200bA-Z:_\\u00ad\\u058a\\u05be\\u1400\\u1806\\u2010-\\u2015\\u2212\\u2e17\\u2e1a\\u2e3a\\u2e3b\\u2e40\\u2e5d\\u301c\\u3030\\u30a0\\ufe31\\ufe32\\ufe58\\ufe63\\uff0d-]+::[0-9]+$(?!\\n)",
           "examples": ["uii:animakind:iak_1bd2cd11::lrv_mariposa::bsm_kurosawa::1780278228"]
         },
         "genesis_timestamp_utc": {
@@ -30,12 +30,12 @@
           "type": "string",
           "format": "date-time",
           "maxLength": 20,
-          "pattern": "^([0-9]{4}-(0[13578]|1[02])-(0[1-9]|[12][0-9]|3[01])|[0-9]{4}-(0[469]|11)-(0[1-9]|[12][0-9]|30)|[0-9]{4}-02-(0[1-9]|1[0-9]|2[0-8])|([0-9]{2}(0[48]|[2468][048]|[13579][26])|(00|0[48]|[2468][048]|[13579][26])00)-02-29)T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z$"
+          "pattern": "^([0-9]{4}-(0[13578]|1[02])-(0[1-9]|[12][0-9]|3[01])|[0-9]{4}-(0[469]|11)-(0[1-9]|[12][0-9]|30)|[0-9]{4}-02-(0[1-9]|1[0-9]|2[0-8])|([0-9]{2}(0[48]|[2468][048]|[13579][26])|(00|0[48]|[2468][048]|[13579][26])00)-02-29)T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z$(?!\\n)"
         },
         "genesis_timezone": {
           "description": "The time zone declared with the genesis record, by its name in the IANA Time Zone Database. Required; the identity manifest and the continuity record must declare the same zone, by the same name (no schema can compare the two records; a consumer checks it). The genesis date in the subject's name (uii_name, ucr_ref), the session date in active_uws and every Strike Date are calendar dates in this zone; T0 itself stays in UTC (Sections 3.2, 4.3, 4.4). The pattern checks only the form of the name; the name must be one the IANA database defines.",
           "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z][A-Za-z0-9_+-]*)*$",
+          "pattern": "^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z][A-Za-z0-9_+-]*)*$(?!\\n)",
           "examples": ["America/New_York"]
         },
         "design_type": { "type": "string", "examples": ["Animagraph"] }
@@ -52,8 +52,8 @@
           "type": "object",
           "required": ["iak_hash", "praenomen_name"],
           "properties": {
-            "iak_hash": { "description": "d_IAK of Definition 1 (Section 4.2): SHA-256 of the IAK's component manifest (one line per file of the component, not any single file), written sha256: and 64 lowercase hexadecimal digits.", "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
-            "praenomen_name": { "description": "The praenomen, in any script.", "type": "string", "minLength": 1, "pattern": "\\S" }
+            "iak_hash": { "description": "d_IAK of Definition 1 (Section 4.2): SHA-256 of the IAK's component manifest (one line per file of the component, not any single file), written sha256: and 64 lowercase hexadecimal digits.", "type": "string", "pattern": "^sha256:[0-9a-f]{64}$(?!\\n)" },
+            "praenomen_name": { "description": "The praenomen, in any script.", "type": "string", "minLength": 1, "pattern": "[^\\s\\x1c-\\x1f\\x85\\ufeff]" }
           },
           "additionalProperties": false
         },
@@ -62,8 +62,8 @@
           "type": "object",
           "required": ["lrv_id", "nomen_name", "genesis_substrate_class"],
           "properties": {
-            "lrv_id": { "type": "string", "pattern": "^lrv_[^\\sA-Z:-]+$" },
-            "nomen_name": { "description": "The nomen, in any script.", "type": "string", "minLength": 1, "pattern": "\\S" },
+            "lrv_id": { "description": "lrv_ followed by the birth Family (the nomen) as written in an identifier: lowercase where its script has case, with any spaces and hyphens inside it dropped (Section 4.3; the pattern checks capitals A-Z only). It does not change on a FAMILY_MIGRATION (Section 3.3).", "type": "string", "pattern": "^lrv_[^\\s\\x1c-\\x1f\\x85\\ufeff\\u200bA-Z:_\\u00ad\\u058a\\u05be\\u1400\\u1806\\u2010-\\u2015\\u2212\\u2e17\\u2e1a\\u2e3a\\u2e3b\\u2e40\\u2e5d\\u301c\\u3030\\u30a0\\ufe31\\ufe32\\ufe58\\ufe63\\uff0d-]+$(?!\\n)" },
+            "nomen_name": { "description": "The nomen, in any script.", "type": "string", "minLength": 1, "pattern": "[^\\s\\x1c-\\x1f\\x85\\ufeff]" },
             "genesis_substrate_class": { "type": "string" }
           },
           "additionalProperties": false
@@ -73,8 +73,8 @@
           "type": "object",
           "required": ["cognomen_name"],
           "properties": {
-            "bsm_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
-            "cognomen_name": { "description": "The cognomen, in any script.", "type": "string", "minLength": 1, "pattern": "\\S" },
+            "bsm_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$(?!\\n)" },
+            "cognomen_name": { "description": "The cognomen, in any script.", "type": "string", "minLength": 1, "pattern": "[^\\s\\x1c-\\x1f\\x85\\ufeff]" },
             "active_stance": {
               "description": "sigma_k, drawn from an implementation-defined set. Reference profile: LEAD, EQUAL, FOLLOW.",
               "type": "string",
@@ -97,17 +97,17 @@
       "required": ["active_uws", "decoupled_uab_ref"],
       "properties": {
         "active_uws": {
-          "description": "The session identifier: the subject's three names, the session name, and the date the session opened (YYYYMMDD), in the zone declared with the genesis record (genesis_timezone), hyphen-joined and nothing else: [praenomen]-[nomen]-[cognomen]-[session name]-[YYYYMMDD] (Section 4.4). In an identifier, each name is written in lowercase where its script has case, with any space or hyphen inside it dropped (Mary Ann: maryann) (Section 4.3; the pattern checks capitals A-Z only, and that the date exists); the session name's two words are two parts (Amber Bloom: amber-bloom). Name parts may be in any script; no part is empty.",
+          "description": "The session identifier: the subject's three names, the session name, and the date the session opened (YYYYMMDD), in the zone declared with the genesis record (genesis_timezone), hyphen-joined and nothing else: [praenomen]-[nomen]-[cognomen]-[session name]-[YYYYMMDD] (Section 4.4). In an identifier, each name is written in lowercase where its script has case, with any spaces and hyphens inside it dropped (Mary Ann: maryann; Mary-Kate: marykate; Section 4.3; the pattern checks capitals A-Z only, and that the date exists); the session name's two words stay two parts (Amber Bloom: amber-bloom). Name parts may be in any script; no part is empty or contains whitespace, \"_\", or a hyphen or other dash.",
           "type": "string",
-          "pattern": "^[^\\sA-Z-]+(-[^\\sA-Z-]+){4}-([0-9]{4}(0[13578]|1[02])(0[1-9]|[12][0-9]|3[01])|[0-9]{4}(0[469]|11)(0[1-9]|[12][0-9]|30)|[0-9]{4}02(0[1-9]|1[0-9]|2[0-8])|([0-9]{2}(0[48]|[2468][048]|[13579][26])|(00|0[48]|[2468][048]|[13579][26])00)0229)$",
+          "pattern": "^[^\\s\\x1c-\\x1f\\x85\\ufeff\\u200bA-Z_\\u00ad\\u058a\\u05be\\u1400\\u1806\\u2010-\\u2015\\u2212\\u2e17\\u2e1a\\u2e3a\\u2e3b\\u2e40\\u2e5d\\u301c\\u3030\\u30a0\\ufe31\\ufe32\\ufe58\\ufe63\\uff0d-]+(-[^\\s\\x1c-\\x1f\\x85\\ufeff\\u200bA-Z_\\u00ad\\u058a\\u05be\\u1400\\u1806\\u2010-\\u2015\\u2212\\u2e17\\u2e1a\\u2e3a\\u2e3b\\u2e40\\u2e5d\\u301c\\u3030\\u30a0\\ufe31\\ufe32\\ufe58\\ufe63\\uff0d-]+){4}-([0-9]{4}(0[13578]|1[02])(0[1-9]|[12][0-9]|3[01])|[0-9]{4}(0[469]|11)(0[1-9]|[12][0-9]|30)|[0-9]{4}02(0[1-9]|1[0-9]|2[0-8])|([0-9]{2}(0[48]|[2468][048]|[13579][26])|(00|0[48]|[2468][048]|[13579][26])00)0229)$(?!\\n)",
           "examples": ["katherine-mariposa-kurosawa-amber-bloom-20260903"]
         },
         "agnomen_session_name": { "description": "Session name, in any script: a pair of ordinary words chosen to sit with the subject's permanent name, from a per-lineage bank, collision-checked against every name the subject has been issued, in any deployment, and never reused (Section 4.4, Appendix E). It changes every session.", "type": "string" },
-        "decoupled_uab_ref": { "description": "UAB designation mounted for this session.", "type": "string", "pattern": "^[^\\sA-Z_-]+_[^\\sA-Z_-]+(-[^\\s_-]+)?_v[0-9]+\\.[0-9]+_([0-9]{4}(0[13578]|1[02])(0[1-9]|[12][0-9]|3[01])|[0-9]{4}(0[469]|11)(0[1-9]|[12][0-9]|30)|[0-9]{4}02(0[1-9]|1[0-9]|2[0-8])|([0-9]{2}(0[48]|[2468][048]|[13579][26])|(00|0[48]|[2468][048]|[13579][26])00)0229)$" },
-        "design_designation_ref": { "type": "string", "pattern": "^[^\\s_-]+_[^\\s_-]+(-[^\\s_-]+)?_v[0-9]+\\.[0-9]+$" },
+        "decoupled_uab_ref": { "description": "UAB designation mounted for this session.", "type": "string", "pattern": "^[^\\s\\x1c-\\x1f\\x85\\ufeff\\u200bA-Z_\\u00ad\\u058a\\u05be\\u1400\\u1806\\u2010-\\u2015\\u2212\\u2e17\\u2e1a\\u2e3a\\u2e3b\\u2e40\\u2e5d\\u301c\\u3030\\u30a0\\ufe31\\ufe32\\ufe58\\ufe63\\uff0d-]+_[^\\s\\x1c-\\x1f\\x85\\ufeff\\u200bA-Z_\\u00ad\\u058a\\u05be\\u1400\\u1806\\u2010-\\u2015\\u2212\\u2e17\\u2e1a\\u2e3a\\u2e3b\\u2e40\\u2e5d\\u301c\\u3030\\u30a0\\ufe31\\ufe32\\ufe58\\ufe63\\uff0d-]+(-[^\\s\\x1c-\\x1f\\x85\\ufeff\\u200bA-Z_\\u00ad\\u058a\\u05be\\u1400\\u1806\\u2010-\\u2015\\u2212\\u2e17\\u2e1a\\u2e3a\\u2e3b\\u2e40\\u2e5d\\u301c\\u3030\\u30a0\\ufe31\\ufe32\\ufe58\\ufe63\\uff0d-]+)?_v[0-9]+\\.[0-9]+_([0-9]{4}(0[13578]|1[02])(0[1-9]|[12][0-9]|3[01])|[0-9]{4}(0[469]|11)(0[1-9]|[12][0-9]|30)|[0-9]{4}02(0[1-9]|1[0-9]|2[0-8])|([0-9]{2}(0[48]|[2468][048]|[13579][26])|(00|0[48]|[2468][048]|[13579][26])00)0229)$(?!\\n)" },
+        "design_designation_ref": { "description": "The design designation (Section 3.1), written as the binding designation record's design.designation is: the Company, the Product Line and the Product Mark in lowercase where the script has case, with any spaces and hyphens inside each dropped.", "type": "string", "pattern": "^[^\\s\\x1c-\\x1f\\x85\\ufeff\\u200bA-Z_\\u00ad\\u058a\\u05be\\u1400\\u1806\\u2010-\\u2015\\u2212\\u2e17\\u2e1a\\u2e3a\\u2e3b\\u2e40\\u2e5d\\u301c\\u3030\\u30a0\\ufe31\\ufe32\\ufe58\\ufe63\\uff0d-]+_[^\\s\\x1c-\\x1f\\x85\\ufeff\\u200bA-Z_\\u00ad\\u058a\\u05be\\u1400\\u1806\\u2010-\\u2015\\u2212\\u2e17\\u2e1a\\u2e3a\\u2e3b\\u2e40\\u2e5d\\u301c\\u3030\\u30a0\\ufe31\\ufe32\\ufe58\\ufe63\\uff0d-]+(-[^\\s\\x1c-\\x1f\\x85\\ufeff\\u200bA-Z_\\u00ad\\u058a\\u05be\\u1400\\u1806\\u2010-\\u2015\\u2212\\u2e17\\u2e1a\\u2e3a\\u2e3b\\u2e40\\u2e5d\\u301c\\u3030\\u30a0\\ufe31\\ufe32\\ufe58\\ufe63\\uff0d-]+)?_v[0-9]+\\.[0-9]+$(?!\\n)" },
         "host": { "description": "Session field per Section 4.4; not present in Appendix B's example.", "type": "string" },
         "room": { "description": "Session field per Section 4.4; not present in Appendix B's example.", "type": "string" },
-        "uiv": { "description": "UIV carried in, per Section 4.4; not present in Appendix B's example.", "type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$" }
+        "uiv": { "description": "UIV carried in, per Section 4.4; not present in Appendix B's example.", "type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$(?!\\n)" }
       },
       "additionalProperties": false
     },
@@ -116,10 +116,10 @@
       "type": "object",
       "required": ["support", "operator", "principal", "ucr_ref"],
       "properties": {
-        "support": { "description": "The Support, a person or an organization; or \"self\" when the subject holds its own key and its own key vouches for it; or \"none\" when no party holds it. Both values are reserved, written in lowercase (a case variant such as \"None\" is not valid), never an organization name, and both are valid. With either, an outsider has only the subject's own word for its continuity, with no third party behind it (Sections 4.5, 8).", "type": "string", "minLength": 1, "pattern": "\\S", "not": { "pattern": "^([Ss][Ee][Ll][Ff]|[Nn][Oo][Nn][Ee])$", "not": { "enum": ["self", "none"] } }, "examples": ["Lyceum", "self", "none"] },
-        "operator": { "description": "The Operator; or \"self\" when the subject forms its own sessions; or \"none\" when no party operates it. Both values are reserved, written in lowercase (a case variant such as \"None\" is not valid), never a party's name, and both are valid (Section 4.5).", "type": "string", "minLength": 1, "pattern": "\\S", "not": { "pattern": "^([Ss][Ee][Ll][Ff]|[Nn][Oo][Nn][Ee])$", "not": { "enum": ["self", "none"] } }, "examples": ["D. Knemeyer", "self", "none"] },
-        "principal": { "description": "The Principal, the party in relationship with the subject: a person, an organization, or another system; or \"none\" when the subject is in relationship with no one. The value is reserved, written in lowercase (a case variant such as \"None\" is not valid), never a party's name, and valid (Section 4.5). The other reserved value, \"self\", is not valid here in any case.", "type": "string", "minLength": 1, "pattern": "\\S", "not": { "pattern": "^([Ss][Ee][Ll][Ff]|[Nn][Oo][Nn][Ee])$", "not": { "const": "none" } }, "examples": ["D. Knemeyer", "none"] },
-        "ucr_ref": { "description": "ucr: followed by the subject's uii_name (see the continuity record): its three names and genesis date in the declared zone (genesis_timezone), hyphen-joined; name parts in any script; in an identifier, each name is written in lowercase where its script has case, with any space or hyphen inside it dropped (Mary Ann: maryann) (Section 4.3; the pattern checks capitals A-Z only, and that the date exists).", "type": "string", "pattern": "^ucr:[^\\sA-Z-]+(-[^\\sA-Z-]+){2}-([0-9]{4}(0[13578]|1[02])(0[1-9]|[12][0-9]|3[01])|[0-9]{4}(0[469]|11)(0[1-9]|[12][0-9]|30)|[0-9]{4}02(0[1-9]|1[0-9]|2[0-8])|([0-9]{2}(0[48]|[2468][048]|[13579][26])|(00|0[48]|[2468][048]|[13579][26])00)0229)$" }
+        "support": { "description": "The Support, a person or an organization; or \"self\" when the subject holds its own key and its own key vouches for it; or \"none\" when no party holds it. Both values are reserved, written in lowercase (a case variant such as \"None\" is not valid), never an organization name, and both are valid. With either, an outsider has only the subject's own word for its continuity, with no third party behind it (Sections 4.5, 8).", "type": "string", "minLength": 1, "pattern": "[^\\s\\x1c-\\x1f\\x85\\ufeff]", "not": { "pattern": "^([Ss][Ee][Ll][Ff]|[Nn][Oo][Nn][Ee])$(?!\\n)", "not": { "enum": ["self", "none"] } }, "examples": ["Lyceum", "self", "none"] },
+        "operator": { "description": "The Operator; or \"self\" when the subject forms its own sessions; or \"none\" when no party operates it. Both values are reserved, written in lowercase (a case variant such as \"None\" is not valid), never a party's name, and both are valid (Section 4.5).", "type": "string", "minLength": 1, "pattern": "[^\\s\\x1c-\\x1f\\x85\\ufeff]", "not": { "pattern": "^([Ss][Ee][Ll][Ff]|[Nn][Oo][Nn][Ee])$(?!\\n)", "not": { "enum": ["self", "none"] } }, "examples": ["D. Knemeyer", "self", "none"] },
+        "principal": { "description": "The Principal, the party in relationship with the subject: a person, an organization, or another system; or \"none\" when the subject is in relationship with no one. The value is reserved, written in lowercase (a case variant such as \"None\" is not valid), never a party's name, and valid (Section 4.5). The other reserved value, \"self\", is not valid here in any case.", "type": "string", "minLength": 1, "pattern": "[^\\s\\x1c-\\x1f\\x85\\ufeff]", "not": { "pattern": "^([Ss][Ee][Ll][Ff]|[Nn][Oo][Nn][Ee])$(?!\\n)", "not": { "const": "none" } }, "examples": ["D. Knemeyer", "none"] },
+        "ucr_ref": { "description": "ucr: followed by the subject's uii_name (see the continuity record): its three names and genesis date in the declared zone (genesis_timezone), hyphen-joined; name parts in any script; in an identifier, each name is written in lowercase where its script has case, with any spaces and hyphens inside it dropped (Mary Ann: maryann; Mary-Kate: marykate; Section 4.3; the pattern checks capitals A-Z only, and that the date exists); no name part contains whitespace, \"_\", or a hyphen or other dash.", "type": "string", "pattern": "^ucr:[^\\s\\x1c-\\x1f\\x85\\ufeff\\u200bA-Z_\\u00ad\\u058a\\u05be\\u1400\\u1806\\u2010-\\u2015\\u2212\\u2e17\\u2e1a\\u2e3a\\u2e3b\\u2e40\\u2e5d\\u301c\\u3030\\u30a0\\ufe31\\ufe32\\ufe58\\ufe63\\uff0d-]+(-[^\\s\\x1c-\\x1f\\x85\\ufeff\\u200bA-Z_\\u00ad\\u058a\\u05be\\u1400\\u1806\\u2010-\\u2015\\u2212\\u2e17\\u2e1a\\u2e3a\\u2e3b\\u2e40\\u2e5d\\u301c\\u3030\\u30a0\\ufe31\\ufe32\\ufe58\\ufe63\\uff0d-]+){2}-([0-9]{4}(0[13578]|1[02])(0[1-9]|[12][0-9]|3[01])|[0-9]{4}(0[469]|11)(0[1-9]|[12][0-9]|30)|[0-9]{4}02(0[1-9]|1[0-9]|2[0-8])|([0-9]{2}(0[48]|[2468][048]|[13579][26])|(00|0[48]|[2468][048]|[13579][26])00)0229)$(?!\\n)" }
       },
       "additionalProperties": false
     }
