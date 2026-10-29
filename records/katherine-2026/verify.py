@@ -5,7 +5,8 @@ Uses only the standard library. Exit code 0 = every check passed.
 What this can and cannot show: it rechecks that the ledger's commit graph is one
 unbroken, acyclic chain from the genesis commit, that the stated events fall where
 the paper says, that the date in the name and the Strike Dates are those of their instants
-in the declared zone (ucr.json: genesis_timezone), and that the counts add up. It cannot recompute a commit hash from
+in the declared zone (ucr.json: genesis_timezone) when a time-zone database is present, and otherwise
+at the genesis commit's recorded offset, and that the counts add up. It cannot recompute a commit hash from
 content (content is not in the bundle); full verification of a hash is possible only
 for a party given the repository itself."""
 import csv, json, os, re, sys, datetime, collections
@@ -100,13 +101,14 @@ check('migration: ledger has commits before and after the UCR migration instant 
 # The two offset checks below (uii_name vs the genesis commit's recorded date, and "gives the
 # offset recorded in the genesis commit") are specific to this bundle, whose genesis commit was
 # authored in the declared zone. They are not a rule of the paper: a conforming subject whose
-# genesis commit was authored on a host in another zone would fail them.
+# genesis commit was authored on a host in another zone would fail them. The no-database fallback
+# above is specific to this bundle in the same way: it borrows that recorded offset.
 TZ = U.get('genesis_timezone')
 check('zone: ucr.json declares genesis_timezone, an IANA-form name',
       isinstance(TZ, str) and re.match(r'^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z][A-Za-z0-9_+-]*)*$', TZ) is not None, TZ)
 g_local = datetime.datetime.fromisoformat(A['genesis']['author_time'])   # genesis commit, local offset as recorded
 rec_off = g_local.utcoffset()
-check('name: date in uii_name == recorded local date of the genesis commit',
+check('name: date in uii_name == date of the genesis commit at its recorded offset',
       U['uii_name'][-8:] == g_local.strftime('%Y%m%d'), A['genesis']['author_time'])
 zone = None
 try:
@@ -119,7 +121,7 @@ if have_db:
         zone = zoneinfo.ZoneInfo(TZ)
     except Exception:
         pass
-    check('zone: %s is a zone in the time-zone database' % TZ, zone is not None)
+    check('zone: %s is a zone in the time-zone database' % (TZ if TZ else 'genesis_timezone (missing or empty)'), zone is not None)
 else:
     notes.append('NOTE: no time-zone database on this machine, so %s was not looked up; zone dates use the genesis commit\'s recorded offset %s. On Windows: pip install tzdata.' % (TZ, g_local.strftime('%z')))
 if zone is not None:
@@ -130,9 +132,10 @@ if zone is not None:
     zone_unchecked = None
 else:
     zone_unchecked = ('no time-zone database' if not have_db
-                      else 'not found in the time-zone database')
-    how = ("at the genesis commit's recorded offset %s (zone name not checked: %s)"
-           % (g_local.strftime('%z'), zone_unchecked))
+                      else 'zone not in the database')
+    how = ("at the genesis commit's recorded offset %s (%s)"
+           % (g_local.strftime('%z'), 'zone name not checked: no time-zone database' if not have_db
+              else 'zone not in the time-zone database'))
 
 def zdate(iso):
     t = utc(iso)
@@ -198,6 +201,6 @@ tail = ''
 if zone_unchecked == 'no time-zone database':
     tail = '; genesis_timezone not checked: no time-zone database, pip install tzdata'
 elif zone_unchecked:
-    tail = '; genesis_timezone not checked: %s' % zone_unchecked
+    tail = '; dates taken at the recorded offset: %s' % zone_unchecked
 print('\nRESULT: %s (%d failed%s)' % ('ALL CHECKS PASSED' if not fails else 'FAILED', len(fails), tail))
 sys.exit(1 if fails else 0)

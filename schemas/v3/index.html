@@ -41,7 +41,7 @@
   <p>Version 3, 2026-10-29, is cited by version 2 of the paper. Changes from version 2: the identity manifest's
   <code>identity_header</code> and the continuity record each require <code>genesis_timezone</code>, the IANA name of the
   zone in which the name's date, the session date and every Strike Date are rendered; the context-injection template
-  has an optional <code>mount_payload</code>, the Loader's declared payload; descriptions now match the paper's text, and <code>genesis_timestamp_utc</code> is held to T0's whole-second form; identifiers are written in lowercase (the patterns reject capitals A-Z), and a case variant of the reserved custody values <code>self</code> and <code>none</code> is not valid.
+  has an optional <code>mount_payload</code>, the Loader's declared payload; descriptions now match the paper's text; <code>genesis_timestamp_utc</code> and the continuity record's GENESIS timestamp are held to T0's whole-second form, and every continuity-record timestamp to RFC 3339 UTC form, with dates and times that exist; names in identifiers, and the Studio and Family of a Binding designation, are written in lowercase (the patterns reject capitals A-Z), and a case variant of the reserved custody values <code>self</code> and <code>none</code> is not valid.
   <a href="../v2/">Version 2</a>, cited by version 1 of the paper, stays as published.</p>
 
   <footer><a href="../../">Animakind Specification</a>, schemas v3.</footer>

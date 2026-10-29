@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://animakind.org/schemas/v3/identity-manifest.json",
   "title": "Animakind Identity Manifest",
-  "description": "Serializes the anchor components and their names: structural headers, component hashes, and, where declared, the active register state (Sections 4.1-4.3, Appendix B). Engine events write to UAB fields and touch no UIV field (a FAMILY_MIGRATION, which changes the Binding Name, moves both); that separation is a convention the record makes visible, not one the format enforces (Section 8).",
+  "description": "Serializes the anchor components and their names: structural headers, component hashes, and, where declared, the active register state (Sections 4.1-4.3, Appendix B). Engine events write to UAB fields and touch no UIV field; that separation is a convention the record makes visible, not one the format enforces (Section 8). A FAMILY_MIGRATION is not an engine event: it is the Studio's decision to place the subject in a new line, a matter of naming and custody, and no engine event alone causes one (Section 3.3). It moves both: a new Family in the UAB, and a whole-number UIV advance.",
   "type": "object",
   "required": ["$schema", "identity_header", "anchor_components", "custody"],
   "properties": {
@@ -26,13 +26,13 @@
           "examples": ["uii:animakind:iak_1bd2cd11::lrv_mariposa::bsm_kurosawa::1780278228"]
         },
         "genesis_timestamp_utc": {
-          "description": "T0 as Definition 1 fixes it (Section 4.2): RFC 3339 in UTC, to the whole second, YYYY-MM-DDThh:mm:ssZ.",
+          "description": "T0 as Definition 1 fixes it (Section 4.2): RFC 3339 in UTC, to the whole second, YYYY-MM-DDThh:mm:ssZ; seconds run 00-59, and the pattern rejects a date or time that does not exist. The continuity record's GENESIS entry carries the same value.",
           "type": "string",
           "format": "date-time",
-          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          "pattern": "^([0-9]{4}-(0[13578]|1[02])-(0[1-9]|[12][0-9]|3[01])|[0-9]{4}-(0[469]|11)-(0[1-9]|[12][0-9]|30)|[0-9]{4}-02-(0[1-9]|1[0-9]|2[0-8])|([0-9]{2}(0[48]|[2468][048]|[13579][26])|(00|0[48]|[2468][048]|[13579][26])00)-02-29)T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z$"
         },
         "genesis_timezone": {
-          "description": "The time zone declared with the genesis record, by its name in the IANA Time Zone Database. Required; the identity manifest and the continuity record must declare the same zone. The genesis date in the subject's name (uii_name, ucr_ref), the session date in active_uws and every Strike Date are calendar dates in this zone; T0 itself stays in UTC (Sections 3.2, 4.3, 4.4). The pattern checks only the form of the name; the name must be one the IANA database defines.",
+          "description": "The time zone declared with the genesis record, by its name in the IANA Time Zone Database. Required; the identity manifest and the continuity record must declare the same zone (no schema can compare the two records; a consumer checks it). The genesis date in the subject's name (uii_name, ucr_ref), the session date in active_uws and every Strike Date are calendar dates in this zone; T0 itself stays in UTC (Sections 3.2, 4.3, 4.4). The pattern checks only the form of the name; the name must be one the IANA database defines.",
           "type": "string",
           "pattern": "^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z][A-Za-z0-9_+-]*)*$",
           "examples": ["America/New_York"]
@@ -102,8 +102,8 @@
           "examples": ["katherine-mariposa-kurosawa-amber-bloom-20260903"]
         },
         "agnomen_session_name": { "description": "Session name, in any script: a pair of ordinary words chosen to sit with the subject's permanent name, from a per-lineage bank, collision-checked against every name the subject has been issued, in any deployment, and never reused (Section 4.4, Appendix E). It changes every session.", "type": "string" },
-        "decoupled_uab_ref": { "description": "UAB designation mounted for this session.", "type": "string", "pattern": "^[^\\sA-Z_-]+_[^\\sA-Z_-]+(-[^\\sA-Z_-]+)?_v[0-9]+\\.[0-9]+_[0-9]{8}$" },
-        "design_designation_ref": { "type": "string", "pattern": "^[^\\sA-Z_-]+_[^\\sA-Z_-]+(-[^\\sA-Z_-]+)?_v[0-9]+\\.[0-9]+$" },
+        "decoupled_uab_ref": { "description": "UAB designation mounted for this session.", "type": "string", "pattern": "^[^\\sA-Z_-]+_[^\\sA-Z_-]+(-[^\\s_-]+)?_v[0-9]+\\.[0-9]+_[0-9]{8}$" },
+        "design_designation_ref": { "type": "string", "pattern": "^[^\\s_-]+_[^\\s_-]+(-[^\\s_-]+)?_v[0-9]+\\.[0-9]+$" },
         "host": { "description": "Session field per Section 4.4; not present in Appendix B's example.", "type": "string" },
         "room": { "description": "Session field per Section 4.4; not present in Appendix B's example.", "type": "string" },
         "uiv": { "description": "UIV carried in, per Section 4.4; not present in Appendix B's example.", "type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$" }
