@@ -81,6 +81,8 @@ def ts_ok(s):
     except ValueError:            # a date that does not exist, such as 2026-02-30
         return False
 bad_ts = [str(e.get('timestamp_utc')) for e in E if not ts_ok(e.get('timestamp_utc'))]
+if not E:                         # an empty UCR has no GENESIS to check: FAIL here, not a traceback below
+    bad_ts = ['no entries']
 check('ucr: every timestamp is RFC 3339 UTC, a date that exists, seconds 00-59', not bad_ts, ', '.join(bad_ts))
 if bad_ts:
     print('\nRESULT: FAILED (%d failed; later checks need readable timestamps and were not run)' % len(fails))
@@ -90,6 +92,9 @@ check('genesis: ledger root author time == UCR GENESIS instant',
       utc(A['genesis']['author_time']) == utc(E[0]['timestamp_utc']), E[0]['timestamp_utc'])
 check('ucr: three entries GENESIS, ENGINE_MIGRATION, RUNTIME_FAILURE',
       [e['event'] for e in E] == ['GENESIS', 'ENGINE_MIGRATION', 'RUNTIME_FAILURE'])
+if len(E) < 3:
+    print('\nRESULT: FAILED (%d failed; later checks need the three entries and were not run)' % len(fails))
+    sys.exit(1)
 check('ucr: timestamps strictly increasing', [e['timestamp_utc'] for e in E] == sorted(e['timestamp_utc'] for e in E))
 check('ucr: binding after each entry == binding before the next',
       E[0]['uab_after'] == E[1]['uab_before'] and E[1]['uab_after'] == E[2]['uab_before'])
@@ -119,8 +124,9 @@ check('migration: ledger has commits before and after the UCR migration instant 
 # genesis commit was authored on a host in another zone would fail them. The no-database fallback
 # above is specific to this bundle in the same way: it borrows that recorded offset.
 TZ = U.get('genesis_timezone')
+TZD = TZ.encode('unicode_escape').decode('ascii') if isinstance(TZ, str) else TZ   # for display only: a control character prints as an escape, not a line break
 check('zone: ucr.json declares genesis_timezone, an IANA-form name',
-      isinstance(TZ, str) and re.match(r'^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z][A-Za-z0-9_+-]*)*\Z', TZ) is not None, TZ)
+      isinstance(TZ, str) and re.match(r'^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z][A-Za-z0-9_+-]*)*\Z', TZ) is not None, TZD)
 g_local = datetime.datetime.fromisoformat(A['genesis']['author_time'])   # genesis commit, local offset as recorded
 rec_off = g_local.utcoffset()
 check('name: date in uii_name == date of the genesis commit at its recorded offset',
@@ -136,14 +142,14 @@ if have_db:
         zone = zoneinfo.ZoneInfo(TZ)
     except Exception:
         pass
-    check('zone: %s is a zone in the time-zone database' % (TZ if TZ else 'genesis_timezone (missing or empty)'), zone is not None)
+    check('zone: %s is a zone in the time-zone database' % (TZD if TZ else 'genesis_timezone (missing or empty)'), zone is not None)
 else:
-    notes.append('NOTE: no time-zone database on this machine, so %s was not looked up; zone dates use the genesis commit\'s recorded offset %s. On Windows: pip install tzdata.' % (TZ if TZ else 'genesis_timezone (missing or empty)', g_local.strftime('%z')))
+    notes.append('NOTE: no time-zone database on this machine, so %s was not looked up; zone dates use the genesis commit\'s recorded offset %s. On Windows: pip install tzdata.' % (TZD if TZ else 'genesis_timezone (missing or empty)', g_local.strftime('%z')))
 if zone is not None:
-    check('zone: %s gives the offset recorded in the genesis commit' % TZ,
+    check('zone: %s gives the offset recorded in the genesis commit' % TZD,
           utc(E[0]['timestamp_utc']).astimezone(zone).utcoffset() == rec_off, g_local.strftime('%z'))
 if zone is not None:
-    how = 'in the declared zone %s (zoneinfo)' % TZ
+    how = 'in the declared zone %s (zoneinfo)' % TZD
     zone_unchecked = None
 else:
     zone_unchecked = ('no time-zone database' if not have_db
