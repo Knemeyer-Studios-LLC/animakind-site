@@ -8,9 +8,9 @@
   "properties": {
     "$schema": { "const": "https://animakind.org/schemas/v3/binding-designation.json" },
     "designation": {
-      "description": "UAB designation: [studio]_[family]-[mark]_v[build].[revision]_[strike date]. Studio, Family, a version and a Strike Date are required; Mark is optional; Strike Date is YYYYMMDD, the date minted, in the zone declared with the genesis record, and every advance mints a new one (Section 3.2). A Mark advance re-bases the designation, which restarts at v1.0. The Studio coins the Binding. The Family is the Binding Name; a change of it is a FAMILY_MIGRATION of the same subject, not a new individual. Only a divergence continued as a second line mints a new UII. The Studio and the Family are each written in lowercase where its script has case and with no whitespace (Section 3.2; the pattern checks capitals A-Z only). Segments may be in any script; none is empty or contains whitespace, \"_\" or \"-\".",
+      "description": "UAB designation: [studio]_[family]-[mark]_v[build].[revision]_[strike date]. Studio, Family, a version and a Strike Date are required; Mark is optional; Strike Date is YYYYMMDD, the date minted (one that exists), in the zone declared with the genesis record, and every advance mints a new one (Section 3.2). A Mark advance re-bases the designation, which restarts at v1.0. The Studio coins the Binding. The Family is the Binding Name; a change of it is a FAMILY_MIGRATION of the same subject, not a new individual. Only a divergence continued as a second line mints a new UII. The Studio and the Family are each written in lowercase where its script has case, with any space or hyphen inside it dropped (Section 3.2; the pattern checks capitals A-Z only). Segments may be in any script; none is empty or contains whitespace, \"_\" or \"-\".",
       "type": "string",
-      "pattern": "^[^\\sA-Z_-]+_[^\\sA-Z_-]+(-[^\\s_-]+)?_v[0-9]+\\.[0-9]+_[0-9]{8}$",
+      "pattern": "^[^\\sA-Z_-]+_[^\\sA-Z_-]+(-[^\\s_-]+)?_v[0-9]+\\.[0-9]+_([0-9]{4}(0[13578]|1[02])(0[1-9]|[12][0-9]|3[01])|[0-9]{4}(0[469]|11)(0[1-9]|[12][0-9]|30)|[0-9]{4}02(0[1-9]|1[0-9]|2[0-8])|([0-9]{2}(0[48]|[2468][048]|[13579][26])|(00|0[48]|[2468][048]|[13579][26])00)0229)$",
       "examples": ["lyceum_mariposa-blue_v2.0_20260804"]
     },
     "design": {
@@ -63,16 +63,16 @@
       "additionalProperties": false
     },
     "supersedes": {
-      "description": "The UAB designation this one replaces. Null for the first designation of a lineage.",
+      "description": "The UAB designation this one replaces. Null only for the subject's designation at genesis.",
       "type": ["string", "null"],
-      "pattern": "^[^\\sA-Z_-]+_[^\\sA-Z_-]+(-[^\\s_-]+)?_v[0-9]+\\.[0-9]+_[0-9]{8}$"
+      "pattern": "^[^\\sA-Z_-]+_[^\\sA-Z_-]+(-[^\\s_-]+)?_v[0-9]+\\.[0-9]+_([0-9]{4}(0[13578]|1[02])(0[1-9]|[12][0-9]|3[01])|[0-9]{4}(0[469]|11)(0[1-9]|[12][0-9]|30)|[0-9]{4}02(0[1-9]|1[0-9]|2[0-8])|([0-9]{2}(0[48]|[2468][048]|[13579][26])|(00|0[48]|[2468][048]|[13579][26])00)0229)$"
     },
     "advancement": {
-      "description": "Which field advanced and why (Section 3.3, Table 4: Mark <- Design Type, Studio, Engineering Type, Manufacturer; Build <- a new engine from the same Manufacturer, major design change; Revision <- minor design change, Engine Version). A Mark advance takes precedence and re-bases the designation, which restarts at v1.0. Every advance mints a new designation with a new Strike Date. The Family never advances: a change of Family (the Binding Name) is a FAMILY_MIGRATION of the same subject, with the same UII and a whole-number UIV advance, and its new designation also starts at v1.0 (Table 5).",
+      "description": "Which field advanced and why (Section 3.3, Table 4: Mark <- Design Type, Studio, Engineering Type, Manufacturer; Build <- a new engine from the same Manufacturer, major design change; Revision <- minor design change, Engine Version). A Mark advance takes precedence and re-bases the designation, which restarts at v1.0. Every advance mints a new designation with a new Strike Date. The Family never advances: a change of Family (the Binding Name) is a FAMILY_MIGRATION of the same subject, with the same UII and a whole-number UIV advance, and its new designation keeps the Mark and also starts at v1.0, with a new Strike Date (Section 3.3, Table 5).",
       "type": "object",
       "required": ["field", "cause"],
       "properties": {
-        "field": { "description": "\"family\" records a FAMILY_MIGRATION: the Binding Name is replaced, not advanced, and the designation restarts at v1.0.", "enum": ["mark", "build", "revision", "family"] },
+        "field": { "description": "\"family\" records a FAMILY_MIGRATION: the Binding Name is replaced, not advanced, and the designation keeps its Mark and restarts at v1.0.", "enum": ["mark", "build", "revision", "family"] },
         "cause": {
           "description": "The trigger, named from the advancement table. The paper's only worked value is \"engine\"; the remaining token spellings are not fixed by the paper.",
           "type": "string",
