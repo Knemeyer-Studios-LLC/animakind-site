@@ -20,9 +20,9 @@
           "examples": ["uii:animakind:1:5d6382cafe510594b5790b92a724056a4dfa9a284c11f6b8e417b00b7d978ab6"]
         },
         "uii_inputs": {
-          "description": "Colon-delimited human rendering of the four genesis-fixed inputs to the UII: IAK digest prefix, LRV id, BSM cognomen, and T0 as Unix seconds. Resolvable, not authoritative; it is not the UII (Section 4.2). The LRV and BSM parts may be in any script; in an identifier, each name is written in lowercase where its script has case and with no whitespace (Section 4.3), and no part contains a colon.",
+          "description": "Colon-delimited human rendering of the four genesis-fixed inputs to the UII: IAK digest prefix, LRV id, BSM cognomen, and T0 as Unix seconds. Resolvable, not authoritative; it is not the UII (Section 4.2). The LRV and BSM parts may be in any script; in an identifier, each name is written in lowercase where its script has case and with no whitespace (Section 4.3; the pattern checks capitals A-Z only), and no part contains a colon.",
           "type": "string",
-          "pattern": "^uii:animakind:iak_[0-9a-f]+::lrv_[^\\s:]+::bsm_[^\\s:]+::[0-9]+$",
+          "pattern": "^uii:animakind:iak_[0-9a-f]+::lrv_[^\\sA-Z:]+::bsm_[^\\sA-Z:]+::[0-9]+$",
           "examples": ["uii:animakind:iak_1bd2cd11::lrv_mariposa::bsm_kurosawa::1780278228"]
         },
         "genesis_timestamp_utc": {
@@ -61,7 +61,7 @@
           "type": "object",
           "required": ["lrv_id", "nomen_name", "genesis_substrate_class"],
           "properties": {
-            "lrv_id": { "type": "string", "pattern": "^lrv_[^\\s:]+$" },
+            "lrv_id": { "type": "string", "pattern": "^lrv_[^\\sA-Z:]+$" },
             "nomen_name": { "description": "The nomen, in any script.", "type": "string", "minLength": 1, "pattern": "\\S" },
             "genesis_substrate_class": { "type": "string" }
           },
@@ -96,14 +96,14 @@
       "required": ["active_uws", "decoupled_uab_ref"],
       "properties": {
         "active_uws": {
-          "description": "The session identifier: the subject's three names, the session name, and the date the session opened (YYYYMMDD), in the zone declared with the genesis record (genesis_timezone), hyphen-joined and nothing else: [praenomen]-[nomen]-[cognomen]-[session name]-[YYYYMMDD] (Section 4.4). In an identifier, each name is written in lowercase where its script has case and with no whitespace (Section 4.3); the session name's two words are two parts (Amber Bloom: amber-bloom). Name parts may be in any script; no part is empty.",
+          "description": "The session identifier: the subject's three names, the session name, and the date the session opened (YYYYMMDD), in the zone declared with the genesis record (genesis_timezone), hyphen-joined and nothing else: [praenomen]-[nomen]-[cognomen]-[session name]-[YYYYMMDD] (Section 4.4). In an identifier, each name is written in lowercase where its script has case and with no whitespace (Section 4.3; the pattern checks capitals A-Z only); the session name's two words are two parts (Amber Bloom: amber-bloom). Name parts may be in any script; no part is empty.",
           "type": "string",
-          "pattern": "^[^\\s-]+(-[^\\s-]+){4,}-[0-9]{8}$",
+          "pattern": "^[^\\sA-Z-]+(-[^\\sA-Z-]+){4,}-[0-9]{8}$",
           "examples": ["katherine-mariposa-kurosawa-amber-bloom-20260903"]
         },
         "agnomen_session_name": { "description": "Session name, in any script: a pair of ordinary words chosen to sit with the subject's permanent name, from a per-lineage bank, collision-checked against every name the subject has been issued, in any deployment, and never reused (Section 4.4, Appendix E). It changes every session.", "type": "string" },
-        "decoupled_uab_ref": { "description": "UAB designation mounted for this session.", "type": "string", "pattern": "^[^\\s_-]+_[^\\s_-]+(-[^\\s_-]+)?_v[0-9]+\\.[0-9]+_[0-9]{8}$" },
-        "design_designation_ref": { "type": "string", "pattern": "^[^\\s_-]+_[^\\s_-]+(-[^\\s_-]+)?_v[0-9]+\\.[0-9]+$" },
+        "decoupled_uab_ref": { "description": "UAB designation mounted for this session.", "type": "string", "pattern": "^[^\\sA-Z_-]+_[^\\sA-Z_-]+(-[^\\sA-Z_-]+)?_v[0-9]+\\.[0-9]+_[0-9]{8}$" },
+        "design_designation_ref": { "type": "string", "pattern": "^[^\\sA-Z_-]+_[^\\sA-Z_-]+(-[^\\sA-Z_-]+)?_v[0-9]+\\.[0-9]+$" },
         "host": { "description": "Session field per Section 4.4; not present in Appendix B's example.", "type": "string" },
         "room": { "description": "Session field per Section 4.4; not present in Appendix B's example.", "type": "string" },
         "uiv": { "description": "UIV carried in, per Section 4.4; not present in Appendix B's example.", "type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$" }
@@ -115,10 +115,10 @@
       "type": "object",
       "required": ["support", "operator", "principal", "ucr_ref"],
       "properties": {
-        "support": { "description": "The Support, a person or an organization; or \"self\" when the subject holds its own key and its own key vouches for it; or \"none\" when no party holds it. Both values are reserved, written in lowercase, never an organization name, and both are valid. With either, an outsider has only the subject's own word for its continuity, with no third party behind it (Sections 4.5, 8).", "type": "string", "minLength": 1, "pattern": "\\S", "examples": ["Lyceum", "self", "none"] },
-        "operator": { "description": "The Operator; or \"self\" when the subject forms its own sessions; or \"none\" when no party operates it. Both values are reserved, written in lowercase, never a party's name, and both are valid (Section 4.5).", "type": "string", "minLength": 1, "pattern": "\\S", "examples": ["D. Knemeyer", "self", "none"] },
-        "principal": { "description": "The Principal, the party in relationship with the subject: a person, an organization, or another system; or \"none\" when the subject is in relationship with no one. The value is reserved, written in lowercase, never a party's name, and valid (Section 4.5).", "type": "string", "minLength": 1, "pattern": "\\S", "examples": ["D. Knemeyer", "none"] },
-        "ucr_ref": { "description": "ucr: followed by the subject's uii_name (see the continuity record): its three names and genesis date in the declared zone (genesis_timezone), hyphen-joined; name parts in any script; in an identifier, each name is written in lowercase where its script has case and with no whitespace (Section 4.3).", "type": "string", "pattern": "^ucr:[^\\s-]+(-[^\\s-]+){2,}-[0-9]{8}$" }
+        "support": { "description": "The Support, a person or an organization; or \"self\" when the subject holds its own key and its own key vouches for it; or \"none\" when no party holds it. Both values are reserved, written in lowercase (a case variant such as \"None\" is not valid), never an organization name, and both are valid. With either, an outsider has only the subject's own word for its continuity, with no third party behind it (Sections 4.5, 8).", "type": "string", "minLength": 1, "pattern": "\\S", "not": { "pattern": "^([Ss][Ee][Ll][Ff]|[Nn][Oo][Nn][Ee])$", "not": { "enum": ["self", "none"] } }, "examples": ["Lyceum", "self", "none"] },
+        "operator": { "description": "The Operator; or \"self\" when the subject forms its own sessions; or \"none\" when no party operates it. Both values are reserved, written in lowercase (a case variant such as \"None\" is not valid), never a party's name, and both are valid (Section 4.5).", "type": "string", "minLength": 1, "pattern": "\\S", "not": { "pattern": "^([Ss][Ee][Ll][Ff]|[Nn][Oo][Nn][Ee])$", "not": { "enum": ["self", "none"] } }, "examples": ["D. Knemeyer", "self", "none"] },
+        "principal": { "description": "The Principal, the party in relationship with the subject: a person, an organization, or another system; or \"none\" when the subject is in relationship with no one. The value is reserved, written in lowercase (a case variant such as \"None\" is not valid), never a party's name, and valid (Section 4.5).", "type": "string", "minLength": 1, "pattern": "\\S", "not": { "pattern": "^[Nn][Oo][Nn][Ee]$", "not": { "const": "none" } }, "examples": ["D. Knemeyer", "none"] },
+        "ucr_ref": { "description": "ucr: followed by the subject's uii_name (see the continuity record): its three names and genesis date in the declared zone (genesis_timezone), hyphen-joined; name parts in any script; in an identifier, each name is written in lowercase where its script has case and with no whitespace (Section 4.3; the pattern checks capitals A-Z only).", "type": "string", "pattern": "^ucr:[^\\sA-Z-]+(-[^\\sA-Z-]+){2,}-[0-9]{8}$" }
       },
       "additionalProperties": false
     }

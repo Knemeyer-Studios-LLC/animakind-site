@@ -21,7 +21,7 @@
         "active_uii_inputs": {
           "description": "Colon-delimited human rendering of the genesis inputs; resolvable, not authoritative (Section 4.2).",
           "type": "string",
-          "pattern": "^uii:animakind:iak_[0-9a-f]+::lrv_[^\\s:]+::bsm_[^\\s:]+::[0-9]+$"
+          "pattern": "^uii:animakind:iak_[0-9a-f]+::lrv_[^\\sA-Z:]+::bsm_[^\\sA-Z:]+::[0-9]+$"
         }
       },
       "additionalProperties": false
@@ -34,7 +34,7 @@
         "substrate_clock": {
           "description": "Active UAB designation (Section 5.1).",
           "type": "string",
-          "pattern": "^[^\\s_-]+_[^\\s_-]+(-[^\\s_-]+)?_v[0-9]+\\.[0-9]+_[0-9]{8}$"
+          "pattern": "^[^\\sA-Z_-]+_[^\\sA-Z_-]+(-[^\\sA-Z_-]+)?_v[0-9]+\\.[0-9]+_[0-9]{8}$"
         },
         "biography_clock": {
           "description": "UIV plus the ledger commit it was hydrated from: uiv_v[MAJOR.MINOR.PATCH]_commit_[short hash] (Section 5.1).",
