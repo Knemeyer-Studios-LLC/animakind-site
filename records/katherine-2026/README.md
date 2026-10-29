@@ -27,4 +27,5 @@ Files
 
 Run: python3 verify.py   (standard library only; run in this directory; expect ALL CHECKS PASSED)
 The zone checks use zoneinfo's time-zone database (built into Linux and macOS; on Windows,
-pip install tzdata). Without one, they fall back to the offset recorded in the genesis commit.
+pip install tzdata). Without one, they fall back to the offset recorded in the genesis commit, and
+the zone name itself is not checked.

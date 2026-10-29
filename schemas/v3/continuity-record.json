@@ -55,7 +55,7 @@
           "type": "string",
           "pattern": "^[A-Z][A-Z_]*$",
           "not": { "const": "GENESIS" },
-          "examples": ["GENESIS", "ENGINE_UPDATE", "ENGINE_MIGRATION", "MANUFACTURER_MIGRATION", "DESIGN_REVISION", "DESIGN_REBUILD", "FAMILY_MIGRATION", "SUPPORT_TRANSFER", "RUNTIME_FAILURE"]
+          "examples": ["ENGINE_UPDATE", "ENGINE_MIGRATION", "MANUFACTURER_MIGRATION", "DESIGN_REVISION", "DESIGN_REBUILD", "FAMILY_MIGRATION", "SUPPORT_TRANSFER", "RUNTIME_FAILURE"]
         },
         "uab_before": { "$ref": "#/$defs/uab" },
         "uab_after": { "$ref": "#/$defs/uab" },

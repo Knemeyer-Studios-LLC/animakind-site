@@ -95,7 +95,12 @@ check('migration: ledger has commits before and after the UCR migration instant 
 # genesis record (ucr.json: genesis_timezone). zoneinfo is standard library but needs a time-zone
 # database: Linux and macOS have one; on Windows, pip install tzdata. Without one, dates are taken
 # at the UTC offset recorded in the genesis commit's author time (ledger-anchors.json), which is
-# right only while the zone keeps that offset; each result line names the method used.
+# right only while the zone keeps that offset, and the zone NAME is then not checked at all; the
+# result lines and the RESULT line say so.
+# The two offset checks below (uii_name vs the genesis commit's recorded date, and "gives the
+# offset recorded in the genesis commit") are specific to this bundle, whose genesis commit was
+# authored in the declared zone. They are not a rule of the paper: a conforming subject whose
+# genesis commit was authored on a host in another zone would fail them.
 TZ = U.get('genesis_timezone')
 check('zone: ucr.json declares genesis_timezone, an IANA-form name',
       isinstance(TZ, str) and re.match(r'^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z][A-Za-z0-9_+-]*)*$', TZ) is not None, TZ)
@@ -120,19 +125,26 @@ else:
 if zone is not None:
     check('zone: %s gives the offset recorded in the genesis commit' % TZ,
           utc(E[0]['timestamp_utc']).astimezone(zone).utcoffset() == rec_off, g_local.strftime('%z'))
-how = 'zoneinfo' if zone is not None else 'recorded offset'
+if zone is not None:
+    how = 'in the declared zone %s (zoneinfo)' % TZ
+    zone_unchecked = None
+else:
+    zone_unchecked = ('no time-zone database' if not have_db
+                      else 'not found in the time-zone database')
+    how = ("at the genesis commit's recorded offset %s (zone name not checked: %s)"
+           % (g_local.strftime('%z'), zone_unchecked))
 
 def zdate(iso):
     t = utc(iso)
     return (t.astimezone(zone) if zone is not None else t.astimezone(datetime.timezone(rec_off))).strftime('%Y%m%d')
 
-check('name: date in uii_name == date of the GENESIS instant in the declared zone (%s)' % how,
+check('name: date in uii_name == date of the GENESIS instant %s' % how,
       U['uii_name'][-8:] == zdate(E[0]['timestamp_utc']), zdate(E[0]['timestamp_utc']))
 minted = [e for e in E if e['event'] == 'GENESIS' or e['uab_after'] != e['uab_before']]
-check('strike: each newly minted Strike Date == date of its entry in the declared zone (%s)' % how,
+check('strike: each newly minted Strike Date == date of its entry %s' % how,
       all(e['uab_after'][-8:] == zdate(e['timestamp_utc']) for e in minted),
       ', '.join('%s %s' % (e['event'], zdate(e['timestamp_utc'])) for e in minted))
-check('strike: binding designation Strike Date == migration date in the declared zone (%s)' % how,
+check('strike: binding designation Strike Date == migration date %s' % how,
       B['designation'][-8:] == zdate(E[1]['timestamp_utc']), zdate(E[1]['timestamp_utc']))
 
 # ---------- 3. power loss bracket
@@ -182,5 +194,10 @@ notes.append('NOTE: first identity-path commit after the migration instant is %.
 
 for n in notes:
     print(n)
-print('\nRESULT: %s (%d failed)' % ('ALL CHECKS PASSED' if not fails else 'FAILED', len(fails)))
+tail = ''
+if zone_unchecked == 'no time-zone database':
+    tail = '; genesis_timezone not checked: no time-zone database, pip install tzdata'
+elif zone_unchecked:
+    tail = '; genesis_timezone not checked: %s' % zone_unchecked
+print('\nRESULT: %s (%d failed%s)' % ('ALL CHECKS PASSED' if not fails else 'FAILED', len(fails), tail))
 sys.exit(1 if fails else 0)
