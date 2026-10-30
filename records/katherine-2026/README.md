@@ -4,7 +4,7 @@ A subset of the records behind the Animakind paper. Most underlying records rema
 Values are as of 2026-10-04. Timestamps are trimmed by design: exact times appear only for the
 genesis instant and the 2026-09-03 power-loss window, which the paper prints; elsewhere dates only.
 
-Revised 2026-10-29 for version 2 of the paper and version 3 of the schemas. ucr.json now validates
+Revised GO-LIVE-DATE for version 2 of the paper and version 3 of the schemas. ucr.json now validates
 against schemas/v3: it declares genesis_timezone (America/New_York), its failure cause reads
 "session state" (was "weld state"), and its provenance note moved to this file (below).
 binding-designation.json is now the full Appendix A record, with the Engine Version null (was "5").
