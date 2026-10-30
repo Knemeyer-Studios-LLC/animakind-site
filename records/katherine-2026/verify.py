@@ -9,22 +9,48 @@ in the declared zone (ucr.json: genesis_timezone) when a time-zone database is p
 at the genesis commit's recorded offset, and that the counts add up. It cannot recompute a commit hash from
 content (content is not in the bundle); full verification of a hash is possible only
 for a party given the repository itself."""
-import csv, json, os, re, sys, datetime, collections
+import csv, json, os, re, sys, datetime, collections, decimal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 fails = []
 notes = []
+
+def polite(kind, value, tb):
+    # A bundle file damaged in a way no check below names (a field missing, a value of the wrong type)
+    # ends in a FAIL line and exit 1, never a traceback. Ctrl-C keeps its usual behaviour.
+    if issubclass(kind, KeyboardInterrupt):
+        return sys.__excepthook__(kind, value, tb)
+    print('FAIL  bundle: a file lacks a field or value the checks need  [%s: %s]' % (kind.__name__, value))
+    print('\nRESULT: FAILED (%d failed; the checks stopped there)' % (len(fails) + 1))
+sys.excepthook = polite             # the exit code of an uncaught exception stays 1
 
 def check(name, ok, detail=''):
     print(('PASS  ' if ok else 'FAIL  ') + name + (('  [' + str(detail) + ']') if detail != '' else ''))
     if not ok:
         fails.append(name)
 
+def stop(name, detail, why):
+    check(name, False, detail)
+    print('\nRESULT: FAILED (%d failed; %s)' % (len(fails), why))
+    sys.exit(1)
+
 def load(n):
-    return json.load(open(os.path.join(HERE, n)))
+    try:
+        return json.load(open(os.path.join(HERE, n)))
+    except (OSError, ValueError) as ex:   # missing, unreadable, or not JSON: a FAIL line, not a traceback
+        stop('%s: the file can be read as JSON' % n, ex, 'later checks need this file and were not run')
 
 def utc(iso):
-    return datetime.datetime.fromisoformat(iso.replace('Z', '+00:00')).astimezone(datetime.timezone.utc)
+    # Python before 3.11 reads only 3 or 6 fractional digits, so pass it six (cut or padded);
+    # instant() below keeps every digit where timestamps are ordered.
+    iso = re.sub(r'\.([0-9]+)', lambda m: '.' + (m.group(1) + '000000')[:6], iso.replace('Z', '+00:00'), count=1)
+    return datetime.datetime.fromisoformat(iso).astimezone(datetime.timezone.utc)
+
+def instant(iso):
+    # Exact order key for a UCR timestamp already checked to be RFC 3339 UTC: the whole second, then the
+    # fraction with every digit. Text order is wrong here ("...:48.5Z" sorts before "...:48Z").
+    whole, _, frac = iso[:-1].partition('.')
+    return (utc(whole + 'Z'), decimal.Decimal('0.' + (frac or '0')))
 
 # ---------- 1. hash chain
 rows = list(csv.DictReader(open(os.path.join(HERE, 'ledger-chain.tsv')), delimiter='\t'))
@@ -70,6 +96,26 @@ for w in ('power_loss_window_2026_09_03', 'migration_day_2026_08_04'):
 
 # ---------- 2. genesis time and UCR
 U = load('ucr.json')
+# A ucr.json too damaged to read is a FAIL line, not a traceback: it must be an object with a uii_name
+# and an entries list, and each entry an object with the fields the checks below read.
+def ucr_damage(U):
+    if not isinstance(U, dict):
+        return 'not a JSON object'
+    if not isinstance(U.get('uii_name'), str):
+        return 'uii_name missing or not a string'
+    if not isinstance(U.get('entries'), list):
+        return 'entries missing or not a list'
+    for i, e in enumerate(U['entries']):
+        if not isinstance(e, dict):
+            return 'entry %d is not an object' % i
+        need = ('event', 'uab_after') + (() if e.get('event') == 'GENESIS' else ('uab_before', 'uiv_before', 'uiv_after'))
+        missing = [k for k in need if not isinstance(e.get(k), str)]
+        if missing:
+            return 'entry %d: %s missing or not a string' % (i, ', '.join(missing))
+    return ''
+dmg = ucr_damage(U)
+if dmg:
+    stop('ucr: ucr.json has a uii_name and an entries list of readable entries', dmg, 'later checks need ucr.json and were not run')
 E = U['entries']
 # Every UCR timestamp is RFC 3339 UTC with a date that exists and seconds 00-59: a leap second is
 # written as second 59, as T0 is (paper Definition 1; schema continuity-record $defs/ts). Checked
@@ -95,7 +141,9 @@ check('ucr: three entries GENESIS, ENGINE_MIGRATION, RUNTIME_FAILURE',
 if len(E) < 3:
     print('\nRESULT: FAILED (%d failed; later checks need the three entries and were not run)' % len(fails))
     sys.exit(1)
-check('ucr: timestamps strictly increasing', [e['timestamp_utc'] for e in E] == sorted(e['timestamp_utc'] for e in E))
+order = [instant(e['timestamp_utc']) for e in E]   # compared as instants, not as text
+not_after = ['%s then %s' % (a['timestamp_utc'], b['timestamp_utc']) for a, b, ta, tb in zip(E, E[1:], order, order[1:]) if not ta < tb]
+check('ucr: timestamps strictly increasing', not not_after, ', '.join(not_after))
 check('ucr: binding after each entry == binding before the next',
       E[0]['uab_after'] == E[1]['uab_before'] and E[1]['uab_after'] == E[2]['uab_before'])
 check('ucr: migration changes the binding and leaves the UIV untouched',
