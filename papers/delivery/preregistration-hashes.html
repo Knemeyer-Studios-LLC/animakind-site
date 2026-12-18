@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preregistration hashes</title>
+<meta name="description" content="Root hashes of preregistered research bundles, posted outside OSF on the day of registration.">
+<style>
+  :root { --bg: #ffffff; --fg: #111111; --link: #0b4fa8; --rule: #d0d0d0; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #121212; --fg: #f2f2f2; --link: #8cb8ff; --rule: #3a3a3a; }
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 20px/1.6 Georgia, "Times New Roman", serif; }
+  main { max-width: 44rem; margin: 0 auto; padding: 2.5rem 16px 4rem; }
+  h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 1rem; }
+  h2 { font-size: 1.35rem; margin: 2rem 0 0.5rem; }
+  p, dd { font-size: 20px; }
+  dt { font-weight: bold; margin-top: 0.75rem; }
+  dd { margin: 0; }
+  code { font-size: 15px; word-break: break-all; }
+  a { color: var(--link); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Preregistration hashes</h1>
+  <p>D. Knemeyer</p>
+  <p>Each entry below is posted on the day its OSF registration is made. The root hash is the SHA-256 of the bundle's <code>SHA256SUMS.txt</code>, which lists a SHA-256 for every other file in the bundle.</p>
+  <p>To check a bundle: download it and confirm its SHA-256 matches the bundle SHA-256 below. Unzip it into a new, empty folder. From that folder, run <code>sha256sum -c SHA256SUMS.txt</code>; every line should end in <code>OK</code>. Then confirm that <code>sha256sum SHA256SUMS.txt</code> matches the root hash below. On macOS, use <code>shasum -a 256</code> in place of <code>sha256sum</code>.</p>
+
+  <h2>Stage A Preregistration for a Replication of <i>Mount Is Not Delivery</i></h2>
+  <dl>
+    <dt>Registered</dt>
+    <dd>2026-12-18</dd>
+    <dt>OSF registration DOI</dt>
+    <dd><a href="https://doi.org/10.17605/OSF.IO/8H3TR">https://doi.org/10.17605/OSF.IO/8H3TR</a></dd>
+    <dt>Bundle</dt>
+    <dd><a href="https://osf.io/download/6b258b0c5e43ff532f00d693/">THR-prereg-package-340c074.zip</a> (7,612,367 bytes)</dd>
+    <dt>Bundle SHA-256</dt>
+    <dd><code>1a196c9eed8afc139de5c5ae8f98101329e2599b7388941a5b9888711d4f9640</code></dd>
+    <dt>Root hash (SHA-256 of SHA256SUMS.txt)</dt>
+    <dd><code>26c61654e6b64eb79acc82f2adbda66025fca3599b7e8637eb3a82035d0781d2</code></dd>
+  </dl>
+</main>
+</body>
+</html>
